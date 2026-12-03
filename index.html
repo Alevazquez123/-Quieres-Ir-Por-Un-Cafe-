@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Ti, Isamar ❤️</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Playfair Display & Lora -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        body: ['"Lora"', 'serif'],
+                    },
+                    colors: {
+                        cream: '#FFFDF9',
+                        blush: '#FDF2F4',
+                        roseSoft: '#F8D7DF',
+                        wine: '#7A1C33',
+                        wineDark: '#561122',
+                        goldSoft: '#D4AF37',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FFFDF9;
+            color: #3D2B2F;
+            font-family: 'Lora', serif;
+            overflow-x: hidden;
+        }
+
+        /* Ocultar cursor nativo en escritorio cuando el cursor personalizado está activo */
+        @media (pointer: fine) {
+            body.custom-cursor-active,
+            body.custom-cursor-active * {
+                cursor: none !important;
+            }
+        }
+
+        /* Cursor personalizado que crece con el scroll */
+        #custom-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.35) 0%, rgba(122, 28, 51, 0.25) 70%, transparent 100%);
+            border: 1.5px solid rgba(122, 28, 51, 0.5);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            transition: width 0.2s ease-out, height 0.2s ease-out, background-color 0.2s ease;
+            display: none;
+            backdrop-filter: blur(1px);
+        }
+
+        @media (pointer: fine) {
+            #custom-cursor {
+                display: block;
+            }
+        }
+
+        /* Canvas de fondo para flores y "Isamar" con efecto gota */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Animación de vibración para código incorrecto */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Animación del arco del candado al abrirse */
+        #padlock-shackle {
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: 70px 45px;
+        }
+        .unlocked #padlock-shackle {
+            transform: translateY(-14px) rotate(-18deg);
+        }
+
+        /* Animación de aparición suave para los poemas */
+        .poem-card {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.9s ease-out, transform 0.9s ease-out;
+        }
+        .poem-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Efecto de brillo en el botón final */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(122, 28, 51, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(122, 28, 51, 0.6); }
+        }
+        .btn-glow {
+            animation: pulseGlow 2.5s infinite;
+        }
+
+        /* Botón "No" evasivo */
+        #no-btn {
+            transition: left 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.2s ease;
+        }
+    </style>
+</head>
+<body class="custom-cursor-active selection:bg-roseSoft selection:text-wineDark">
+
+    <!-- Cursor Personalizado -->
+    <div id="custom-cursor" aria-hidden="true"></div>
+
+    <!-- Canvas de Fondo: Flores y "Isamar" con efecto gota de agua -->
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- ==========================================
+         PANTALLA 1: CANDADO INTERACTIVO
+         ========================================== -->
+    <section id="lock-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-cream/95 via-blush/90 to-roseSoft/50 px-4 transition-all duration-1000">
+        <div class="w-full max-w-sm bg-white/85 backdrop-blur-md rounded-3xl shadow-xl border border-roseSoft/60 p-8 text-center relative z-10">
+            
+            <!-- Candado SVG Animado -->
+            <div id="padlock-wrapper" class="flex justify-center mb-5">
+                <svg width="100" height="110" viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md">
+                    <path id="padlock-shackle" d="M30 45V30C30 18.9543 38.9543 10 50 10C61.0457 10 70 18.9543 70 30V45" stroke="#D4AF37" stroke-width="8" stroke-linecap="round"/>
+                    <rect x="18" y="42" width="64" height="54" rx="14" fill="#7A1C33"/>
+                    <path d="M50 77C50 77 35 67.5 35 58.5C35 54.3579 38.3579 51 42.5 51C45.1 51 47.4 52.3 48.8 54.3C49.3 55 50.7 55 51.2 54.3C52.6 52.3 54.9 51 57.5 51C61.6421 51 65 54.3579 65 58.5C65 67.5 50 77 50 77Z" fill="#FDF2F4"/>
+                </svg>
+            </div>
+
+            <h1 class="font-serif text-2xl sm:text-3xl font-bold text-wine mb-2">Para EL Amor De Mi Vida</h1>
+            <p class="text-sm text-gray-600 mb-6 italic">Ingresa una de las fechas que mas amo (4 dígitos) para abrir mi corazón.</p>
+
+            <!-- Indicadores de los 4 dígitos -->
+            <div id="pin-display" class="flex justify-center gap-3 mb-4">
+                <div class="pin-dot w-11 h-12 rounded-xl border-2 border-roseSoft bg-cream flex items-center justify-center text-xl font-serif font-bold text-wine transition-all"></div>
+                <div class="pin-dot w-11 h-12 rounded-xl border-2 border-roseSoft bg-cream flex items-center justify-center text-xl font-serif font-bold text-wine transition-all"></div>
+                <div class="pin-dot w-11 h-12 rounded-xl border-2 border-roseSoft bg-cream flex items-center justify-center text-xl font-serif font-bold text-wine transition-all"></div>
+                <div class="pin-dot w-11 h-12 rounded-xl border-2 border-roseSoft bg-cream flex items-center justify-center text-xl font-serif font-bold text-wine transition-all"></div>
+            </div>
+
+            <!-- Mensaje de pista / error -->
+            <p id="lock-message" class="text-xs text-wine/80 h-5 mb-4 font-medium transition-opacity">
+                Pista: Tu Fecha De Cumpleaños 
+            </p>
+
+            <!-- Teclado numérico táctil y clicable -->
+            <div class="grid grid-cols-3 gap-2.5 max-w-[240px] mx-auto">
+                <button type="button" onclick="pressKey('1')" class="num-btn py-3 rounded-xl bg-blush hover:bg-roseSoft/70 active:scale-95 text-wine font-serif text-lg font-semibold transition">1</button>
+                <button type="button" onclick="pressKey('2')" class="num-btn py-3 rounded-xl bg-blush hover:bg-roseSoft/70 active:scale-95 text-wine font-serif text-lg font-semibold transition">2</button>
+                <button type="button" onclick="pressKey('3')" class="num-btn py-3 rounded-xl bg-blush hover:bg-roseSoft/70 active:scale-95 text-wine font-serif text-lg font-semibold transition">3</button>
+                <button type="button" onclick="pressKey('4')" class="num-btn py-3 rounded-xl bg-blush hover:bg-roseSoft/70 active:scale-95 text-wine font-serif text-lg font-semibold transition">4</button>
+                <button type="button" onclick="pressKey('5')" class="num-btn py-3 rounded-xl bg-blush hover:bg-roseSoft/70 active:scale-95 text-wine font-serif text-lg font-semibold transition">5</button>
+                <button type="button" onclick="pressKey('6')" class="num-btn py-3 rounded-xl bg-blush hover:bg-roseSoft/70 active:scale-95 text-wine font-serif text-lg font-semibold transition">6</button>
+                <button type="button" onclick="pressKey('7')" class="num-btn py-3 rounded-xl bg-blush hover:bg-roseSoft/70 active:scale-95 text-wine font-serif text-lg font-semibold transition">7</button>
+                <button type="button" onclick="pressKey('8')" class="num-btn py-3 rounded-xl bg-blush hover:bg-roseSoft/70 active:scale-95 text-wine font-serif text-lg font-semibold transition">8</button>
+                <button type="button" onclick="pressKey('9')" class="num-btn py-3 rounded-xl bg-blush hover:bg-roseSoft/70 active:scale-95 text-wine font-serif text-lg font-semibold transition">9</button>
+                <button type="button" onclick="clearPin()" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-95 text-gray-600 text-xs font-semibold uppercase tracking-wider transition">Borrar</button>
+                <button type="button" onclick="pressKey('0')" class="num-btn py-3 rounded-xl bg-blush hover:bg-roseSoft/70 active:scale-95 text-wine font-serif text-lg font-semibold transition">0</button>
+                <button type="button" onclick="backspacePin()" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-95 text-gray-600 text-sm font-semibold transition">⌫</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         CONTROL DE MÚSICA FLOTANTE
+         ========================================== -->
+    <button id="music-toggle" onclick="toggleMusic()" class="fixed bottom-5 right-5 z-40 hidden items-center gap-2 bg-white/90 backdrop-blur-md border border-roseSoft shadow-lg rounded-full px-4 py-2.5 text-wine hover:bg-blush transition-all active:scale-95" title="Reproducir o pausar música">
+        <span id="music-icon" class="text-lg">🎵</span>
+        <span id="music-text" class="text-xs font-semibold tracking-wide uppercase">Música: Off</span>
+    </button>
+
+    <!-- ==========================================
+         PANTALLA 2: CONTENIDO PRINCIPAL (POEMAS + CONTADORES)
+         ========================================== -->
+    <main id="main-content" class="hidden opacity-0 transition-opacity duration-1000 relative z-10">
+        
+        <!-- Encabezado Romántico -->
+        <header class="min-h-[85vh] flex flex-col items-center justify-center text-center px-6 py-16 bg-gradient-to-b from-blush/80 to-cream">
+            <span class="text-goldSoft text-sm uppercase tracking-[0.3em] font-semibold mb-3">Para la mujer que siempre esta para mi ❤️</span>
+            <h1 class="font-serif text-4xl sm:text-6xl font-bold text-wine mb-6 leading-tight max-w-2xl">
+                Cada palabra aquí lleva un pedazo de mi corazón
+            </h1>
+            <p class="text-gray-600 max-w-lg text-base sm:text-lg italic leading-relaxed mb-10">
+                Desliza hacia abajo despacio y mira cómo crece mi cariño en cada paso que das.
+            </p>
+
+            <!-- Contadores de Días en Vivo -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl w-full mb-10">
+                <div class="bg-white/85 backdrop-blur-md border border-roseSoft/70 rounded-2xl p-5 shadow-sm">
+                    <div id="days-confession" class="font-serif text-3xl sm:text-4xl font-bold text-wine mb-1">0</div>
+                    <p class="text-xs sm:text-sm text-gray-600 leading-snug">
+                        Días desde que te declaré mi amor por primera vez<br>
+                        <span class="text-goldSoft font-semibold">(14 de febrero de 2018)</span>
+                    </p>
+                </div>
+                <div class="bg-white/85 backdrop-blur-md border border-roseSoft/70 rounded-2xl p-5 shadow-sm">
+                    <div id="days-love-of-life" class="font-serif text-3xl sm:text-4xl font-bold text-wine mb-1">0</div>
+                    <p class="text-xs sm:text-sm text-gray-600 leading-snug">
+                        Días desde que te convertiste en el amor de mi vida<br>
+                        <span class="text-goldSoft font-semibold">(20 de abril de 2019)</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="animate-bounce text-wine/60 text-2xl">↓</div>
+        </header>
+
+        <!-- Contenedor Vertical de Poemas y Cartas -->
+        <div class="max-w-2xl mx-auto px-6 py-12 space-y-24">
+
+            <!-- Poema 1 -->
+            <article class="poem-card bg-white/90 backdrop-blur-sm rounded-3xl p-8 sm:p-12 shadow-sm border border-roseSoft/50 text-center">
+                <span class="text-xs text-goldSoft uppercase tracking-widest font-semibold">I. El Comienzo</span>
+                <h2 class="font-serif text-2xl sm:text-3xl text-wine font-bold mt-2 mb-6">Tu Mirada</h2>
+                <p class="text-gray-700 leading-loose text-base sm:text-lg italic">
+                    "No sé en qué momento exacto sucedió,<br>
+                    pero bastó una sonrisa tuya para entender<br>
+                    que todos mis días anteriores<br>
+                    eran solo el camino para encontrarte."
+                </p>
+            </article>
+
+            <!-- Poema 2 -->
+            <article class="poem-card bg-blush/70 backdrop-blur-sm rounded-3xl p-8 sm:p-12 shadow-sm border border-roseSoft/60 text-center">
+                <span class="text-xs text-goldSoft uppercase tracking-widest font-semibold">II. Lo Cotidiano</span>
+                <h2 class="font-serif text-2xl sm:text-3xl text-wine font-bold mt-2 mb-6">Pequeños Instantes</h2>
+                <p class="text-gray-700 leading-loose text-base sm:text-lg">
+                    Me gusta la forma en que iluminas cualquier lugar al que llegas, cómo tu risa calma mis tormentas y cómo, incluso en silencio, estar a tu lado se siente como el hogar más seguro del mundo.
+                </p>
+            </article>
+
+            <!-- Poema 3 -->
+            <article class="poem-card bg-white/90 backdrop-blur-sm rounded-3xl p-8 sm:p-12 shadow-sm border border-roseSoft/50 text-center">
+                <span class="text-xs text-goldSoft uppercase tracking-widest font-semibold">III. Promesa</span>
+                <h2 class="font-serif text-2xl sm:text-3xl text-wine font-bold mt-2 mb-6">Siempre Contigo</h2>
+                <p class="text-gray-700 leading-loose text-base sm:text-lg italic">
+                    "Si el tiempo nos pone pruebas,<br>
+                    tomaré tu mano con más fuerza.<br>
+                    Si el cielo se nubla,<br>
+                    seré tu refugio y tu calma.<br>
+                    Porque elegirte a ti cada mañana<br>
+                    es mi decisión favorita."
+                </p>
+            </article>
+
+            <!-- Poema 4 -->
+            <article class="poem-card bg-blush/70 backdrop-blur-sm rounded-3xl p-8 sm:p-12 shadow-sm border border-roseSoft/60 text-center">
+                <span class="text-xs text-goldSoft uppercase tracking-widest font-semibold">IV. Gratitud</span>
+                <h2 class="font-serif text-2xl sm:text-3xl text-wine font-bold mt-2 mb-6">Gracias Por Existir</h2>
+                <p class="text-gray-700 leading-loose text-base sm:text-lg">
+                    Gracias por tu paciencia, por tu ternura y por siempre apoyarme incondicionalmente.
+                </p>
+            </article>
+
+
+        </div>
+
+        <!-- ==========================================
+             SECCIÓN FINAL: BOTÓN HACIA LA INVITACIÓN
+             ========================================== -->
+        <footer class="min-h-[60vh] flex flex-col items-center justify-center text-center px-6 py-24 bg-gradient-to-t from-roseSoft/40 to-cream mt-16">
+            <div class="poem-card max-w-lg">
+                <p class="text-sm uppercase tracking-[0.25em] text-goldSoft font-semibold mb-3">Me gusta el cafe, pero me gusta mas si es el cafe de tus ojos...</p>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-wine mb-6">Tengo una pregunta para ti</h2>
+                <p class="text-gray-600 mb-10 text-base">
+                    Haz clic en el botón de abajo cuando estés lista para descubrir lo que sigue.
+                </p>
+                
+                <button type="button" onclick="openCoffeeScreen()" class="btn-glow inline-flex items-center gap-3 bg-wine hover:bg-wineDark text-white font-serif text-lg sm:text-xl px-8 py-4 rounded-full shadow-lg transition-all transform hover:scale-105 active:scale-95">
+                    <span>Toca aqui por favor niña bonita</span>
+                    <span>✨❤️</span>
+                </button>
+            </div>
+            
+            <p class="text-xs text-gray-400 mt-20">Hecho con todo mi amor para Erika Azucena Isabeles Martinez.</p>
+        </footer>
+
+    </main>
+
+    <!-- ==========================================
+         PANTALLA 3: INVITACIÓN AL CAFÉ ("SÍ" / "NO" EVASIVO)
+         ========================================== -->
+    <section id="coffee-screen" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-gradient-to-br from-cream/95 via-blush/95 to-roseSoft/70 px-6 text-center transition-opacity duration-700 opacity-0">
+        <div id="coffee-card" class="w-full max-w-md bg-white/90 backdrop-blur-md rounded-3xl shadow-2xl border border-roseSoft/70 p-8 sm:p-10 relative">
+            <div class="text-5xl mb-4">☕❤️</div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-wine mb-4">
+                ¿Quieres ir por un café el viernes☕?
+            </h2>
+            <p class="text-gray-600 italic mb-8 text-sm sm:text-base">
+                Por que a ti te gusta el cafe y a mi me gustas tu.
+            </p>
+
+            <!-- Contenedor de botones -->
+            <div id="coffee-buttons" class="flex items-center justify-center gap-6 min-h-[70px]">
+                <button type="button" onclick="acceptCoffee()" class="bg-wine hover:bg-wineDark text-white font-serif text-lg px-8 py-3 rounded-full shadow-md transition-all transform hover:scale-110 active:scale-95 z-10">
+                    ¡Sí! ❤️
+                </button>
+
+                <button type="button" id="no-btn" class="bg-gray-200 text-gray-700 font-serif text-lg px-8 py-3 rounded-full shadow-sm">
+                    No 💔
+                </button>
+            </div>
+
+            <!-- Mensaje de celebración al presionar "Sí" -->
+            <div id="coffee-accepted" class="hidden mt-4">
+                <p class="font-serif text-2xl text-wine font-bold mb-2">
+                    ¡Sabía que dirías que sí!
+                </p>
+                <p class="text-gray-700 text-base">
+                    Te amo mucho. ☕✨
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         LÓGICA JAVASCRIPT
+         ========================================== -->
+    <script>
+
+        const NTFY_TOPIC = "aviso-cafe-isamar-2026";
+
+// Aviso automático cuando abre la página
+        window.addEventListener("load", () => {
+            fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
+                method: "POST",
+                body: "👀 ¡Isamar acaba de abrir la página!"
+            }).catch(() => {});
+        });
+
+        /* =========================================================
+           1. CONFIGURACIÓN PRINCIPAL
+           ========================================================= */
+        const SECRET_CODE = "1507"; // Cambia estos 4 dígitos por su fecha especial
+
+        let currentPin = "";
+        let isUnlocked = false;
+
+        const lockScreen = document.getElementById("lock-screen");
+        const mainContent = document.getElementById("main-content");
+        const coffeeScreen = document.getElementById("coffee-screen");
+        const pinDots = document.querySelectorAll(".pin-dot");
+        const lockMessage = document.getElementById("lock-message");
+        const padlockWrapper = document.getElementById("padlock-wrapper");
+        const musicToggle = document.getElementById("music-toggle");
+
+        /* =========================================================
+           2. CONTADORES DE DÍAS EN VIVO
+           ========================================================= */
+        function updateDayCounters() {
+            const today = new Date();
+            // Normalizar a medianoche local para cálculo exacto de días
+            const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+            const dateConfession = new Date(2018, 1, 14); // 14 de febrero de 2018 (mes 1 = febrero)
+            const dateLoveOfLife = new Date(2019, 3, 20); // 20 de abril de 2019 (mes 3 = abril)
+
+            const msPerDay = 1000 * 60 * 60 * 24;
+            const daysConfession = Math.floor((todayMidnight - dateConfession) / msPerDay);
+            const daysLoveOfLife = Math.floor((todayMidnight - dateLoveOfLife) / msPerDay);
+
+            document.getElementById("days-confession").textContent = daysConfession.toLocaleString("es-MX");
+            document.getElementById("days-love-of-life").textContent = daysLoveOfLife.toLocaleString("es-MX");
+        }
+
+        /* =========================================================
+           3. LÓGICA DEL CANDADO INTERACTIVO
+           ========================================================= */
+        function pressKey(num) {
+            if (isUnlocked || currentPin.length >= 4) return;
+            currentPin += num;
+            updatePinDisplay();
+
+            if (currentPin.length === 4) {
+                setTimeout(checkPin, 200);
+            }
+        }
+
+        function backspacePin() {
+            if (isUnlocked || currentPin.length === 0) return;
+            currentPin = currentPin.slice(0, -1);
+            updatePinDisplay();
+        }
+
+        function clearPin() {
+            if (isUnlocked) return;
+            currentPin = "";
+            updatePinDisplay();
+        }
+
+        function updatePinDisplay() {
+            pinDots.forEach((dot, index) => {
+                if (index < currentPin.length) {
+                    dot.textContent = "•";
+                    dot.classList.add("border-wine", "bg-roseSoft/40");
+                } else {
+                    dot.textContent = "";
+                    dot.classList.remove("border-wine", "bg-roseSoft/40");
+                }
+            });
+        }
+
+        function checkPin() {
+            if (currentPin === SECRET_CODE) {
+                isUnlocked = true;
+                padlockWrapper.classList.add("unlocked");
+                lockMessage.textContent = "¡Correcto! Abriendo tu regalo...";
+                lockMessage.classList.remove("text-red-500");
+                lockMessage.classList.add("text-emerald-700");
+
+                startMusic();
+
+                setTimeout(() => {
+                    lockScreen.style.opacity = "0";
+                    lockScreen.style.pointerEvents = "none";
+                    
+                    mainContent.classList.remove("hidden");
+                    musicToggle.classList.remove("hidden");
+                    musicToggle.classList.add("flex");
+
+                    setTimeout(() => {
+                        lockScreen.classList.add("hidden");
+                        mainContent.classList.remove("opacity-0");
+                        observePoems();
+                    }, 800);
+                }, 900);
+            } else {
+                const pinContainer = document.getElementById("pin-display");
+                pinContainer.classList.add("animate-shake");
+                lockMessage.textContent = "Mmm, esa no es... intenta de nuevo ❤️";
+                lockMessage.classList.add("text-red-500");
+
+                setTimeout(() => {
+                    pinContainer.classList.remove("animate-shake");
+                    currentPin = "";
+                    updatePinDisplay();
+                }, 500);
+            }
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (isUnlocked) return;
+            if (e.key >= "0" && e.key <= "9") {
+                pressKey(e.key);
+            } else if (e.key === "Backspace") {
+                backspacePin();
+            }
+        });
+
+        /* =========================================================
+           4. CURSOR PERSONALIZADO QUE CRECE CON EL SCROLL
+           ========================================================= */
+        const cursor = document.getElementById("custom-cursor");
+
+        document.addEventListener("mousemove", (e) => {
+            cursor.style.left = `${e.clientX}px`;
+            cursor.style.top = `${e.clientY}px`;
+        });
+
+        window.addEventListener("scroll", () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = docHeight > 0 ? Math.min(scrollTop / docHeight, 1) : 0;
+
+            // Tamaño base: 24px, tamaño máximo al final: 90px
+            const newSize = 24 + (scrollPercent * 66);
+            cursor.style.width = `${newSize}px`;
+            cursor.style.height = `${newSize}px`;
+        });
+
+        /* =========================================================
+           5. CANVAS DE FONDO: FLORES Y "ISAMAR" CON EFECTO GOTA
+           ========================================================= */
+        const canvas = document.getElementById("bg-canvas");
+        const ctx = canvas.getContext("2d");
+
+        let petals = [];
+        let isamarDrops = [];
+        let ripples = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+
+        function initBackgroundParticles() {
+            resizeCanvas();
+            petals = [];
+            isamarDrops = [];
+            ripples = [];
+
+            const petalSymbols = ["🌸", "🤍", "🌺"];
+            for (let i = 0; i < 16; i++) {
+                petals.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    speedY: 0.6 + Math.random() * 1.1,
+                    speedX: (Math.random() - 0.5) * 0.6,
+                    size: 14 + Math.random() * 10,
+                    symbol: petalSymbols[i % petalSymbols.length],
+                    opacity: 0.4 + Math.random() * 0.4
+                });
+            }
+
+            for (let i = 0; i < 7; i++) {
+                isamarDrops.push({
+                    x: 40 + Math.random() * (canvas.width - 80),
+                    y: -Math.random() * canvas.height,
+                    speedY: 0.9 + Math.random() * 1.1,
+                    size: 16 + Math.random() * 6,
+                    opacity: 0.55 + Math.random() * 0.35
+                });
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Dibujar flores/pétalos
+            petals.forEach(p => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                if (p.y > canvas.height + 20) {
+                    p.y = -20;
+                    p.x = Math.random() * canvas.width;
+                }
+                ctx.save();
+                ctx.globalAlpha = p.opacity;
+                ctx.font = `${p.size}px serif`;
+                ctx.fillText(p.symbol, p.x, p.y);
+                ctx.restore();
+            });
+
+            // Dibujar palabras "Isamar" cayendo
+            isamarDrops.forEach(d => {
+                d.y += d.speedY;
+
+                // Al tocar el fondo de la pantalla, crear onda de gota de agua y reiniciar arriba
+                if (d.y >= canvas.height - 12) {
+                    ripples.push({
+                        x: d.x + 22,
+                        y: canvas.height - 10,
+                        radius: 4,
+                        maxRadius: 36,
+                        opacity: 0.75
+                    });
+                    d.y = -30 - Math.random() * 120;
+                    d.x = 40 + Math.random() * Math.max(canvas.width - 100, 100);
+                }
+
+                ctx.save();
+                ctx.globalAlpha = d.opacity;
+                ctx.font = `italic 600 ${d.size}px "Playfair Display", serif`;
+                ctx.fillStyle = "#7A1C33";
+                ctx.fillText("Isamar", d.x, d.y);
+                ctx.restore();
+            });
+
+            // Dibujar ondas de agua (efecto gota al desaparecer)
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                const r = ripples[i];
+                r.radius += 0.9;
+                r.opacity -= 0.02;
+
+                if (r.opacity <= 0 || r.radius >= r.maxRadius) {
+                    ripples.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.ellipse(r.x, r.y, r.radius, r.radius * 0.35, 0, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(122, 28, 51, ${r.opacity})`;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            requestAnimationFrame(animateCanvas);
+        }
+
+        /* =========================================================
+           6. MÚSICA DE FONDO (Web Audio API)
+           ========================================================= */
+        let audioCtx = null;
+        let isPlaying = false;
+        let melodyInterval = null;
+
+        const notes = [
+            261.63, 329.63, 392.00, 523.25,
+            196.00, 246.94, 293.66, 392.00,
+            220.00, 261.63, 329.63, 440.00,
+            174.61, 220.00, 261.63, 349.23
+        ];
+        let noteIndex = 0;
+
+        function playSoftNote(freq) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+            gain.gain.setValueAtTime(0, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 0.15);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.4);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 1.5);
+        }
+
+        function startMusic() {
+            if (isPlaying) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === "suspended") {
+                    audioCtx.resume();
+                }
+                isPlaying = true;
+                updateMusicButton();
+
+                melodyInterval = setInterval(() => {
+                    playSoftNote(notes[noteIndex]);
+                    noteIndex = (noteIndex + 1) % notes.length;
+                }, 650);
+            } catch (err) {
+                console.warn("Audio no disponible:", err);
+            }
+        }
+
+        function stopMusic() {
+            isPlaying = false;
+            clearInterval(melodyInterval);
+            updateMusicButton();
+        }
+
+        function toggleMusic() {
+            if (isPlaying) {
+                stopMusic();
+            } else {
+                startMusic();
+            }
+        }
+
+        function updateMusicButton() {
+            const text = document.getElementById("music-text");
+            const icon = document.getElementById("music-icon");
+            if (isPlaying) {
+                text.textContent = "Música: On";
+                icon.textContent = "🎶";
+            } else {
+                text.textContent = "Música: Off";
+                icon.textContent = "🎵";
+            }
+        }
+
+        /* =========================================================
+           7. PANTALLA DE INVITACIÓN AL CAFÉ Y BOTÓN "NO" EVASIVO
+           ========================================================= */
+        function openCoffeeScreen() {
+            coffeeScreen.classList.remove("hidden");
+            coffeeScreen.classList.add("flex");
+            setTimeout(() => {
+                coffeeScreen.classList.remove("opacity-0");
+            }, 20);
+        }
+
+        const noBtn = document.getElementById("no-btn");
+
+        function moveNoButton() {
+            // Convertir a posición fija en la ventana para que pueda huir libremente
+            noBtn.style.position = "fixed";
+            const padding = 24;
+            const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+            const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+
+            const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+            noBtn.style.zIndex = "60";
+        }
+
+        noBtn.addEventListener("mouseenter", moveNoButton);
+        noBtn.addEventListener("touchstart", (e) => {
+            e.preventDefault();
+            moveNoButton();
+        }, { passive: false });
+        noBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            moveNoButton();
+        });
+
+        function acceptCoffee() {
+            document.getElementById("coffee-buttons").classList.add("hidden");
+            document.getElementById("coffee-accepted").classList.remove("hidden");
+        }
+
+        fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
+            method: "POST",
+            body: "☕ ¡DIJO QUE SÍ AL CAFÉ!"
+        }).catch(() => {});
+
+        /* =========================================================
+           8. OBSERVADOR DE POEMAS E INICIALIZACIÓN
+           ========================================================= */
+        function observePoems() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("visible");
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            document.querySelectorAll(".poem-card").forEach(card => {
+                observer.observe(card);
+            });
+        }
+
+        window.onload = function() {
+            updateDayCounters();
+            initBackgroundParticles();
+            animateCanvas();
+        };
+    </script>
+</body>
+</html>
