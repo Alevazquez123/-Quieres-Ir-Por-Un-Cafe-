@@ -725,15 +725,15 @@
             moveNoButton();
         });
 
-        function acceptCoffee() {
-            document.getElementById("coffee-buttons").classList.add("hidden");
-            document.getElementById("coffee-accepted").classList.remove("hidden");
-        }
+function acceptCoffee() {
+         document.getElementById("coffee-buttons").classList.add("hidden");
+         document.getElementById("coffee-accepted").classList.remove("hidden");
 
-        fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
-            method: "POST",
-            body: "☕ ¡DIJO QUE SÍ AL CAFÉ!"
-        }).catch(() => {});
+         fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
+             method: "POST",
+             body: "☕ ¡DIJO QUE SÍ AL CAFÉ!"
+         }).catch(() => {});
+     }
 
         /* =========================================================
            8. OBSERVADOR DE POEMAS E INICIALIZACIÓN
